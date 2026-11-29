@@ -15,18 +15,10 @@ const MainNavigation = () => {
   const location = useLocation();
 
   return (
+    // flex-1 + min-w-0: take whatever space is left and scroll sideways
+    // inside it, instead of pushing the search/cart/login out of view.
     <nav
-      className="
-        flex
-        min-w-0
-        flex-nowrap
-        items-center
-        gap-0
-        overflow-x-auto
-        scrollbar-none
-        lg:max-w-[calc(100vw-650px)]
-        xl:max-w-none
-      "
+      className="scroll-hide flex min-w-0 flex-1 flex-nowrap items-center gap-0 overflow-x-auto"
       aria-label="Main navigation"
     >
       {navLinks.map((link) => {

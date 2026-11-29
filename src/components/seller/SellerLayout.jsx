@@ -47,12 +47,10 @@ const NAV_ITEMS = [
 const STORE_KEY = "yanzee_store_id"
 
 function StoreLogo({ store, size = "h-10 w-10" }) {
-  const [imageFailed, setImageFailed] = useState(false)
+  // Remember which URL failed, so a new logo URL is tried again automatically.
+  const [failedUrl, setFailedUrl] = useState("")
   const logoUrl = store?.logo || ""
-
-  useEffect(() => {
-    setImageFailed(false)
-  }, [logoUrl])
+  const imageFailed = failedUrl === logoUrl
 
   return (
     <span
@@ -63,7 +61,7 @@ function StoreLogo({ store, size = "h-10 w-10" }) {
           src={logoUrl}
           alt={`${store?.name || "Store"} logo`}
           className="h-full w-full object-contain p-1"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedUrl(logoUrl)}
         />
       ) : (
         <Store size={19} />
@@ -97,29 +95,21 @@ export default function SellerLayout() {
   const toggleGroup = (key) =>
     setOpenGroups((groups) => ({ ...groups, [key]: !isGroupOpen(key) }))
 
+  // Falls back to the first store when the saved one no longer exists.
   const shop =
-    stores.find((store) => store.id === selectedId) ?? stores[0] ?? null
-
-  // Keep the selected store ID synchronized with localStorage.
+    stores.find((store) => String(store.id) === String(selectedId)) ??
+    stores[0] ??
+    null
+  // Keep localStorage in sync with the store that is actually shown.
   useEffect(() => {
-    if (!stores.length) return
+    if (!shop?.id) return
 
-    const savedStoreExists = stores.some(
-      (store) => store.id === selectedId
-    )
-
-    if (!savedStoreExists) {
-      const firstStore = stores[0]
-
-      setSelectedId(firstStore.id)
-
-      try {
-        localStorage.setItem(STORE_KEY, firstStore.id)
-      } catch {
-        // Keep selection in component state.
-      }
+    try {
+      localStorage.setItem(STORE_KEY, shop.id)
+    } catch {
+      // Keep selection in component state.
     }
-  }, [stores, selectedId])
+  }, [shop?.id])
 
   // Close store dropdown when clicking outside or pressing Escape.
   useEffect(() => {
@@ -210,10 +200,7 @@ export default function SellerLayout() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-yz-bg px-4">
         <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-6 text-center shadow-sm">
-          <Store
-            className="mx-auto mb-4 text-brand-red-600"
-            size={28}
-          />
+          <Store className="mx-auto mb-4 text-brand-red-600" size={28} />
 
           <h1 className="text-xl font-semibold text-zinc-900">
             Unable to load your stores
@@ -282,7 +269,7 @@ export default function SellerLayout() {
         <span className="min-w-0">
           <span className="block text-xl font-bold tracking-tight text-zinc-900">
             YanZee
-          </span>
+          </span>    
 
           <span className="block text-[10px] font-semibold tracking-[0.18em] text-brand-red-600">
             SELLER STUDIO
@@ -358,9 +345,7 @@ export default function SellerLayout() {
                         {store.name || "My Store"}
                       </span>
 
-                      {isSelected && (
-                        <Check size={16} className="shrink-0" />
-                      )}
+                      {isSelected && <Check size={16} className="shrink-0" />}
                     </button>
                   )
                 })}
@@ -503,7 +488,7 @@ export default function SellerLayout() {
                 </>
               )}
             </NavLink>
-          )
+          ) 
         })}
       </nav>
 
@@ -526,7 +511,7 @@ export default function SellerLayout() {
 
           <p className="mt-1 text-[11px] leading-5 text-zinc-500">
             Manage your store from one place.
-          </p>
+          </p> 
         </div>
       </div>
     </aside>
@@ -555,9 +540,7 @@ export default function SellerLayout() {
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Desktop sidebar */}
-        <div className="hidden h-full shrink-0 lg:block">
-          {sidebar}
-        </div>
+        <div className="hidden h-full shrink-0 lg:block">{sidebar}</div>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top header */}
