@@ -24,6 +24,8 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { toast } from "sonner";
+
 import {
   DataCard,
   EmptyState,
@@ -1243,13 +1245,13 @@ export default function SellerOrders() {
         resultData?.stockRestored != null ||
         resultData?.stockSkipped != null
       ) {
-        window.alert(
+        toast.success(
           `Order updated successfully.\nStock restored: ${
             resultData.stockRestored ?? 0
           }\nStock skipped: ${resultData.stockSkipped ?? 0}`
         );
       } else {
-        window.alert("Order status updated successfully.");
+        toast.success("Order status updated successfully.");
       }
 
       setNextStatus("");

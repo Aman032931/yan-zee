@@ -26,9 +26,9 @@ import SearchResults from "./pages/SearchResults"
 import NotFound from "./pages/NotFound"
 
 import { GenderProvider } from "./context/GenderContext"
-import { ToastProvider } from "./context/ToastContext"
 
-import Toast from "./components/Toast"
+import { Toaster } from "./components/ui/sonner"
+
 import ProtectedRoute from "./components/ProtectedRoute"
 
 // ADMIN
@@ -221,30 +221,29 @@ function App() {
 
   return (
     <GenderProvider>
-      <ToastProvider>
-        <ScrollToTop />
+      <ScrollToTop />
 
-        {!isDashboardRoute && <Announcement />}
-        {!isDashboardRoute && <Header />}
+      {!isDashboardRoute && <Announcement />}
+      {!isDashboardRoute && <Header />}
 
-        <main className={isDashboardRoute ? "" : "min-h-[30vh]"}>
-          {routeElements}
-        </main>
+      <main className={isDashboardRoute ? "" : "min-h-[30vh]"}>
+        {routeElements}
+      </main>
 
-        {!isDashboardRoute && <Footer />}
+      {!isDashboardRoute && <Footer />}
 
-        {/* LOGIN / SIGNUP POPUP */}
-        {isAuthPopup && (
-          <div className="auth-modal-layer">
-            <div className="auth-modal-wrapper" ref={authRef}>
-              {isLogin && <Login />}
-              {isSignup && <Signup />}
-            </div>
+      {/* LOGIN / SIGNUP POPUP */}
+      {isAuthPopup && (
+        <div className="auth-modal-layer">
+          <div className="auth-modal-wrapper" ref={authRef}>
+            {isLogin && <Login />}
+            {isSignup && <Signup />}
           </div>
-        )}
+        </div>
+      )}
 
-        <Toast />
-      </ToastProvider>
+      {/* GLOBAL SONNER TOASTER */}
+      <Toaster position="top-center" />
     </GenderProvider>
   )
 }

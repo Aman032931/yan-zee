@@ -317,20 +317,41 @@ export default function SellerProductDetail() {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">
-                Product description
+                Product Description
               </CardTitle>
             </CardHeader>
 
             <CardContent>
               <p className="whitespace-pre-wrap text-sm leading-7 text-gray-600">
                 {formatText(
+                  product.productDescription ??
                   product.description,
-                  "No description provided."
+                  "No description provided !"
+                )}
+              </p>
+            </CardContent>
+          </Card>
+  
+          {/* Long Description */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                Long Product Description
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent>
+              <p className="whitespace-pre-wrap text-sm leading-7 text-gray-600">
+                {formatText(
+                  product.longDescription ??
+                  product.longDescription,
+                  "No long description provided !"
                 )}
               </p>
             </CardContent>
           </Card>
         </>
+
       )}
     </div>
   );
