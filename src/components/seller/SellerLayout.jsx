@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom"
 import {
   LayoutDashboard,
+  BarChart3,
   Package,
   Boxes,
   Tags,
@@ -25,6 +26,7 @@ import CreateShopForm from "./CreateShopForm"
 
 const NAV_ITEMS = [
   { label: "Dashboard", to: "/seller", icon: LayoutDashboard },
+  { label: "Analytics", to: "/seller/analytics", icon: BarChart3 },
   { label: "Categories", to: "/seller/categories", icon: Tags },
   { label: "Brands", to: "/seller/brands", icon: Tag },
   { label: "My Products", to: "/seller/products", icon: Package },
@@ -47,10 +49,26 @@ const NAV_ITEMS = [
 const STORE_KEY = "yanzee_store_id"
 
 function StoreLogo({ store, size = "h-10 w-10" }) {
+<<<<<<< HEAD
   // Remember which URL failed, so a new logo URL is tried again automatically.
   const [failedUrl, setFailedUrl] = useState("")
   const logoUrl = store?.logo || ""
   const imageFailed = failedUrl === logoUrl
+=======
+  const [imageFailed, setImageFailed] = useState(false)
+
+  const logoUrl =
+    store?.logo ||
+    store?.logoUrl ||
+    store?.logoURL ||
+    store?.image ||
+    store?.imageUrl ||
+    ""
+
+  useEffect(() => {
+    setImageFailed(false)
+  }, [logoUrl])
+>>>>>>> 291c8ae3901c1f86ffbae7cfaf30085e4e1ed6e4
 
   return (
     <span
@@ -79,7 +97,12 @@ const readSavedStoreId = () => {
 }
 
 export default function SellerLayout() {
-  const { data: stores = [], isLoading, error } = useMyStores()
+  const {
+    data: stores = [],
+    isLoading,
+    error,
+  } = useMyStores()
+
   const { pathname } = useLocation()
 
   const [selectedId, setSelectedId] = useState(readSavedStoreId)
@@ -88,19 +111,30 @@ export default function SellerLayout() {
   const [addingStore, setAddingStore] = useState(false)
   const [openGroups, setOpenGroups] = useState({})
 
-  // A nav group is open when the user toggled it, or by default when the
-  // current page is inside it.
-  const isGroupOpen = (key) => openGroups[key] ?? pathname.startsWith(key)
+  // Automatically expand a navigation group when its page is active.
+  const isGroupOpen = (key) =>
+    openGroups[key] ?? pathname.startsWith(key)
 
   const toggleGroup = (key) =>
-    setOpenGroups((groups) => ({ ...groups, [key]: !isGroupOpen(key) }))
+    setOpenGroups((groups) => ({
+      ...groups,
+      [key]: !isGroupOpen(key),
+    }))
 
   // Falls back to the first store when the saved one no longer exists.
   const shop =
+<<<<<<< HEAD
     stores.find((store) => String(store.id) === String(selectedId)) ??
     stores[0] ??
     null
   // Keep localStorage in sync with the store that is actually shown.
+=======
+    stores.find((store) => store.id === selectedId) ??
+    stores[0] ??
+    null
+
+  // Keep the selected store ID synchronized with localStorage.
+>>>>>>> 291c8ae3901c1f86ffbae7cfaf30085e4e1ed6e4
   useEffect(() => {
     if (!shop?.id) return
 
@@ -214,6 +248,7 @@ export default function SellerLayout() {
     )
   }
 
+  // Onboarding screen for sellers without stores.
   if (stores.length === 0) {
     return (
       <div className="min-h-screen bg-yz-bg px-4 py-10 sm:px-6 sm:py-16">
@@ -410,6 +445,7 @@ export default function SellerLayout() {
                         groupActive ? "text-brand-red-600" : "text-zinc-400"
                       }
                     />
+
                     <span className="flex-1">{item.label}</span>
                   </NavLink>
 

@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Eye, Layers, Pencil, Plus, Trash2 } from "lucide-react"
@@ -126,6 +127,7 @@ function CategoryForm({ storeId, category, onDone }) {
           <label className={labelClass}>
             Category name <Req />
           </label>
+
           <input
             {...register("name")}
             className={inputClass}
@@ -136,7 +138,10 @@ function CategoryForm({ storeId, category, onDone }) {
         </div>
 
         <div>
-          <label className={labelClass}>Description (optional)</label>
+          <label className={labelClass}>
+            Description (optional)
+          </label>
+
           <textarea
             rows={3}
             {...register("description")}
@@ -191,12 +196,17 @@ function CategoryForm({ storeId, category, onDone }) {
           Available to use on products
         </label>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
           <SecondaryButton onClick={onDone} disabled={saving}>
             Cancel
           </SecondaryButton>
+
           <PrimaryButton type="submit" disabled={saving}>
-            {saving ? "Saving..." : isEdit ? "Save changes" : "Create category"}
+            {saving
+              ? "Saving..."
+              : isEdit
+                ? "Save changes"
+                : "Create category"}
           </PrimaryButton>
         </div>
       </form>
@@ -205,17 +215,26 @@ function CategoryForm({ storeId, category, onDone }) {
 }
 
 /* ---------------- Categories page ---------------- */
+
 export default function SellerCategories() {
   const { shop } = useOutletContext()
 
-  const { data: categories = [], isLoading, error } = useCategories(shop.id)
+  const {
+    data: categories = [],
+    isLoading,
+    error,
+  } = useCategories(shop.id)
 
   const toggle = useToggleCategoryAvailability(shop.id)
   const remove = useDeleteCategory(shop.id)
 
-  const list = useListControls(categories, (c) => `${c.name} ${c.slug ?? ""}`)
+  const list = useListControls(
+    categories,
+    (category) =>
+      `${category.name} ${category.slug ?? ""}`
+  )
 
-  // null = popup closed, {} = add, category object = edit
+  // null = closed, {} = add, category object = edit
   const [formCategory, setFormCategory] = useState(null)
   const [actionError, setActionError] = useState("")
   const [busyId, setBusyId] = useState(null)
@@ -227,19 +246,26 @@ export default function SellerCategories() {
     try {
       await fn()
     } catch (err) {
-      setActionError(err.message || "The action could not be completed.")
+      setActionError(
+        err.message || "The action could not be completed."
+      )
     } finally {
       setBusyId(null)
     }
   }
 
   const handleToggle = (category) => {
-    run(category.id, () => toggle.mutateAsync(category.id))
+    run(category.id, () =>
+      toggle.mutateAsync(category.id)
+    )
   }
 
   const handleDelete = (category) => {
     if (!window.confirm(`Delete "${category.name}"?`)) return
-    run(category.id, () => remove.mutateAsync(category.id))
+
+    run(category.id, () =>
+      remove.mutateAsync(category.id)
+    )
   }
 
   return (
@@ -255,8 +281,11 @@ export default function SellerCategories() {
         }
       />
 
-      <ErrorBanner>{actionError || error?.message}</ErrorBanner>
+      <ErrorBanner>
+        {actionError || error?.message}
+      </ErrorBanner>
 
+      {/* Category list */}
       <DataCard
         icon={Layers}
         title="All categories"
@@ -277,7 +306,7 @@ export default function SellerCategories() {
           />
         ) : list.total === 0 ? (
           <EmptyState
-            icon={Layers}
+            icon={Search}
             title={`No results for "${list.query.trim()}"`}
             text="Try a different name or slug."
           />
@@ -313,13 +342,20 @@ export default function SellerCategories() {
                     </Td>
 
                     <Td>
-                      <StatusPill tone={category.isAvailable ? "green" : "gray"}>
-                        {category.isAvailable ? "Available" : "Unavailable"}
+                      <StatusPill
+                        tone={category.isAvailable ? "green" : "gray"}
+                      >
+                        {category.isAvailable
+                          ? "Available"
+                          : "Unavailable"}
                       </StatusPill>
                     </Td>
 
                     <Td align="right" className="whitespace-nowrap">
-                      <RowLink to={detailUrl} state={{ category }}>
+                      <RowLink
+                        to={detailUrl}
+                        state={{ category }}
+                      >
                         <Eye className="h-4 w-4" />
                         View
                       </RowLink>

@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Pencil, Plus, Tag, Trash2 } from "lucide-react"
@@ -95,6 +96,7 @@ function BrandForm({ storeId, brand, onDone }) {
       } else {
         await create.mutateAsync(values)
       }
+
       onDone()
     } catch (err) {
       setError("root.server", {
@@ -116,6 +118,7 @@ function BrandForm({ storeId, brand, onDone }) {
           <label className={labelClass}>
             Brand name <Req />
           </label>
+
           <input
             {...register("name")}
             className={inputClass}
@@ -172,12 +175,17 @@ function BrandForm({ storeId, brand, onDone }) {
           Available to use on products
         </label>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
           <SecondaryButton onClick={onDone} disabled={saving}>
             Cancel
           </SecondaryButton>
+
           <PrimaryButton type="submit" disabled={saving}>
-            {saving ? "Saving..." : isEdit ? "Save changes" : "Create brand"}
+            {saving
+              ? "Saving..."
+              : isEdit
+                ? "Save changes"
+                : "Create brand"}
           </PrimaryButton>
         </div>
       </form>
@@ -190,13 +198,21 @@ function BrandForm({ storeId, brand, onDone }) {
 export default function SellerBrands() {
   const { shop } = useOutletContext()
 
-  const { data: brands = [], isLoading, error } = useBrands(shop.id)
+  const {
+    data: brands = [],
+    isLoading,
+    error,
+  } = useBrands(shop.id)
+
   const toggle = useToggleBrandAvailability(shop.id)
   const remove = useDeleteBrand(shop.id)
 
-  const list = useListControls(brands, (b) => `${b.name} ${b.slug ?? ""}`)
+  const list = useListControls(
+    brands,
+    (brand) => `${brand.name} ${brand.slug ?? ""}`
+  )
 
-  // null = popup closed, {} = add, brand object = edit
+  // null = closed, {} = add, brand object = edit
   const [formBrand, setFormBrand] = useState(null)
   const [actionError, setActionError] = useState("")
   const [busyId, setBusyId] = useState(null)
@@ -204,22 +220,41 @@ export default function SellerBrands() {
   const run = async (id, fn) => {
     setActionError("")
     setBusyId(id)
+
     try {
       await fn()
     } catch (err) {
-      setActionError(err.message)
+      setActionError(
+        err.message || "The action could not be completed."
+      )
     } finally {
       setBusyId(null)
     }
   }
 
-  const handleToggle = (brand) =>
-    run(brand.id, () => toggle.mutateAsync(brand.id))
+  const handleToggle = (brand) => {
+    run(brand.id, () =>
+      toggle.mutateAsync(brand.id)
+    )
+  }
 
   const handleDelete = (brand) => {
     if (!window.confirm(`Delete "${brand.name}"?`)) return
-    run(brand.id, () => remove.mutateAsync(brand.id))
+
+    run(brand.id, () =>
+      remove.mutateAsync(brand.id)
+    )
   }
+
+  const availableCount = brands.filter(
+    (brand) => brand.isAvailable
+  ).length
+
+  const productCount = brands.reduce(
+    (total, brand) =>
+      total + (brand._count?.products ?? 0),
+    0
+  )
 
   return (
     <PageShell>
@@ -234,8 +269,11 @@ export default function SellerBrands() {
         }
       />
 
-      <ErrorBanner>{actionError || error?.message}</ErrorBanner>
+      <ErrorBanner>
+        {actionError || error?.message}
+      </ErrorBanner>
 
+      {/* Brand list */}
       <DataCard
         icon={Tag}
         title="All brands"
@@ -256,7 +294,7 @@ export default function SellerBrands() {
           />
         ) : list.total === 0 ? (
           <EmptyState
-            icon={Tag}
+            icon={Search}
             title={`No results for "${list.query.trim()}"`}
             text="Try a different name or slug."
           />
@@ -273,7 +311,7 @@ export default function SellerBrands() {
                         image={brand.logo}
                         icon={Tag}
                         name={brand.name}
-                        sub={brand.slug}
+                        sub={brand.slug || "No slug"}
                         fit="contain"
                       />
                     </Td>
@@ -283,8 +321,12 @@ export default function SellerBrands() {
                     </Td>
 
                     <Td>
-                      <StatusPill tone={brand.isAvailable ? "green" : "gray"}>
-                        {brand.isAvailable ? "Available" : "Unavailable"}
+                      <StatusPill
+                        tone={brand.isAvailable ? "green" : "gray"}
+                      >
+                        {brand.isAvailable
+                          ? "Available"
+                          : "Unavailable"}
                       </StatusPill>
                     </Td>
 
