@@ -69,31 +69,39 @@ const Header = () => {
       </div>
 
       {/* =====================================================
-          DESKTOP — original single row (sm and up)
+          DESKTOP — single row (sm and up)
       ===================================================== */}
       <div className="mx-auto hidden h-17.5 max-w-360 items-center justify-between gap-5 sm:flex">
-        <div className="flex flex-1 items-center gap-5">
-          <MenuButton isOpen={isSidebarOpen} onClick={toggleSidebar} />
+        {/* Left: min-w-0 lets this group shrink so the right side is never pushed out */}
+        <div className="flex min-w-0 flex-1 items-center gap-5">
+          <div className="shrink-0">
+            <MenuButton isOpen={isSidebarOpen} onClick={toggleSidebar} />
+          </div>
 
-          <GenderDropdown
-            ref={genderRef}
-            isOpen={isGenderOpen}
-            isKidsOpen={isKidsOpen}
-            selectedGender={selectedGender}
-            onToggle={toggleGender}
-            onToggleKids={toggleKids}
-            onSelectGender={selectGender}
-          />
+          <div className="shrink-0">
+            <GenderDropdown
+              ref={genderRef}
+              isOpen={isGenderOpen}
+              isKidsOpen={isKidsOpen}
+              selectedGender={selectedGender}
+              onToggle={toggleGender}
+              onToggleKids={toggleKids}
+              onSelectGender={selectGender}
+            />
+          </div>
 
           <MainNavigation />
         </div>
 
+        {/* Right: never shrinks, so Login always stays visible */}
         <div className="flex shrink-0 items-center gap-3">
-          <SearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            onSubmit={handleSearch}
-          />
+          <div className="w-40 md:w-52 lg:w-[280px] xl:w-[320px]">
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onSubmit={handleSearch}
+            />
+          </div>
 
           <HeaderIcons />
           <LoginButton />
@@ -110,4 +118,4 @@ const Header = () => {
   )
 }
 
-export default Header
+export default Header;
