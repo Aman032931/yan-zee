@@ -49,13 +49,8 @@ const NAV_ITEMS = [
 const STORE_KEY = "yanzee_store_id"
 
 function StoreLogo({ store, size = "h-10 w-10" }) {
-<<<<<<< HEAD
   // Remember which URL failed, so a new logo URL is tried again automatically.
   const [failedUrl, setFailedUrl] = useState("")
-  const logoUrl = store?.logo || ""
-  const imageFailed = failedUrl === logoUrl
-=======
-  const [imageFailed, setImageFailed] = useState(false)
 
   const logoUrl =
     store?.logo ||
@@ -65,10 +60,7 @@ function StoreLogo({ store, size = "h-10 w-10" }) {
     store?.imageUrl ||
     ""
 
-  useEffect(() => {
-    setImageFailed(false)
-  }, [logoUrl])
->>>>>>> 291c8ae3901c1f86ffbae7cfaf30085e4e1ed6e4
+  const imageFailed = failedUrl === logoUrl
 
   return (
     <span
@@ -122,24 +114,18 @@ export default function SellerLayout() {
     }))
 
   // Falls back to the first store when the saved one no longer exists.
+  // String() on both sides so numeric and string IDs match.
   const shop =
-<<<<<<< HEAD
     stores.find((store) => String(store.id) === String(selectedId)) ??
     stores[0] ??
     null
-  // Keep localStorage in sync with the store that is actually shown.
-=======
-    stores.find((store) => store.id === selectedId) ??
-    stores[0] ??
-    null
 
-  // Keep the selected store ID synchronized with localStorage.
->>>>>>> 291c8ae3901c1f86ffbae7cfaf30085e4e1ed6e4
+  // Keep localStorage in sync with the store that is actually shown.
   useEffect(() => {
     if (!shop?.id) return
 
     try {
-      localStorage.setItem(STORE_KEY, shop.id)
+      localStorage.setItem(STORE_KEY, String(shop.id))
     } catch {
       // Keep selection in component state.
     }
@@ -304,7 +290,7 @@ export default function SellerLayout() {
         <span className="min-w-0">
           <span className="block text-xl font-bold tracking-tight text-zinc-900">
             YanZee
-          </span>    
+          </span>
 
           <span className="block text-[10px] font-semibold tracking-[0.18em] text-brand-red-600">
             SELLER STUDIO
@@ -524,7 +510,7 @@ export default function SellerLayout() {
                 </>
               )}
             </NavLink>
-          ) 
+          )
         })}
       </nav>
 
@@ -547,7 +533,7 @@ export default function SellerLayout() {
 
           <p className="mt-1 text-[11px] leading-5 text-zinc-500">
             Manage your store from one place.
-          </p> 
+          </p>
         </div>
       </div>
     </aside>
